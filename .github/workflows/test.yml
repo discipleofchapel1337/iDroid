@@ -266,7 +266,7 @@ jobs:
 
   guest-build:
     needs: guest-kept
-    if: needs.guest-kept.outputs.hit != 'true'
+    if: vars.USE_MAC_IOS == 'true' && needs.guest-kept.outputs.hit != 'true'
     runs-on: xcode-27
     timeout-minutes: 20
     env:

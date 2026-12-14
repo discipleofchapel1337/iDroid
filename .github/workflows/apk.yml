@@ -81,7 +81,7 @@ jobs:
 
   ios:
     needs: ios-kept
-    if: needs.ios-kept.outputs.hit != 'true'
+    if: vars.USE_MAC_IOS == 'true' && needs.ios-kept.outputs.hit != 'true'
     runs-on: xcode-27
     timeout-minutes: 30
     env:
@@ -240,10 +240,35 @@ jobs:
           path: build/ios
           key: ${{ needs.ios-kept.outputs.key }}
       - uses: actions/download-artifact@v8
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: steps.kept.outputs.cache-hit != 'true' && vars.USE_MAC_IOS == 'true'
         with:
           name: ios
           path: build/ios
+      - name: Fetch unchanged iOS guest artifacts from upstream beta APK
+        if: steps.kept.outputs.cache-hit != 'true' && vars.USE_MAC_IOS != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/upk build/ios build/camera build/guest-audio build/guest-audio-mac \
+            build/guest-installer/share build/guest-dns build/guest-location \
+            build/gpu/bundle build/gpu/bundle-watch build/gpu/bundle-mac
+          curl -fsSL -o /tmp/up.apk https://github.com/tiann/iDroid/releases/download/beta/iDroid-beta.apk
+          unzip -q /tmp/up.apk 'assets/*' -d /tmp/upk
+          [ ! -f /tmp/upk/assets/camera/ISP.mediacapture ] || cp /tmp/upk/assets/camera/ISP.mediacapture build/camera/
+          [ ! -d /tmp/upk/assets/audio/iDroidAudio.driver ] || cp -R /tmp/upk/assets/audio/iDroidAudio.driver build/guest-audio/
+          [ ! -d /tmp/upk/assets/audio-mac/iDroidAudio.driver ] || cp -R /tmp/upk/assets/audio-mac/iDroidAudio.driver build/guest-audio-mac/
+          cp /tmp/upk/assets/daemons/idroid-installd build/guest-installer/
+          cp /tmp/upk/assets/daemons/idroid-dns build/guest-dns/
+          cp /tmp/upk/assets/daemons/idroid-location build/guest-location/
+          [ ! -f /tmp/upk/assets/daemons-mac/idroid-dns ] || cp /tmp/upk/assets/daemons-mac/idroid-dns build/guest-dns/idroid-dns-mac
+          [ ! -d /tmp/upk/assets/share/Payload ] || cp -R /tmp/upk/assets/share/Payload build/guest-installer/share/
+          cp -R /tmp/upk/assets/gpu/reims-graphics.bundle build/gpu/bundle/
+          [ ! -d /tmp/upk/assets/gpu-watch/reims-graphics.bundle ] || cp -R /tmp/upk/assets/gpu-watch/reims-graphics.bundle build/gpu/bundle-watch/
+          [ ! -d /tmp/upk/assets/gpu-mac/reims-graphics.bundle ] || cp -R /tmp/upk/assets/gpu-mac/reims-graphics.bundle build/gpu/bundle-mac/
+          chmod +x build/guest-installer/idroid-installd build/guest-dns/idroid-dns* build/guest-location/idroid-location 2>/dev/null || true
+          find build/gpu build/guest-audio* build/camera -type f \( -name 'reims-graphics*' -o -name 'iDroidAudio' -o -name 'ISP.mediacapture' \) -exec chmod +x {} +
+          tar -cf build/ios/ios.tar -C build camera guest-audio guest-audio-mac guest-installer guest-dns guest-location \
+            gpu/bundle/reims-graphics.bundle gpu/bundle-watch/reims-graphics.bundle gpu/bundle-mac/reims-graphics.bundle
+          rm -rf /tmp/up.apk /tmp/upk
       - uses: actions/cache/save@v6
         if: steps.kept.outputs.cache-hit != 'true'
         with:

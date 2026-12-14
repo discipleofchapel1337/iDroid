@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: random kid <discipleofchapel1337@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 16:44:23 +0100
+Subject: [PATCH] Xclipse 960: configurable fetch-split mode (default inpass)
+
+---
+ crates/metal2vulkan-runtime/src/device.rs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/crates/metal2vulkan-runtime/src/device.rs b/crates/metal2vulkan-runtime/src/device.rs
+index 77933e3c92837c2a63fde5ffb9f733ad8365d9b8..d779261f431301c2d6b650d2763e3c04dfebd4ce 100644
+--- a/crates/metal2vulkan-runtime/src/device.rs
++++ b/crates/metal2vulkan-runtime/src/device.rs
+@@ -283,6 +283,8 @@ pub(crate) struct Core {
+     pub(crate) rebinds_arrays: bool,
+     /// How `separate_fetch_triangles` runs when `raster_order` is false (0=none, 1=inpass, 2=full).
+     pub(crate) fetch_split_mode: u8,
++    /// How `separate_fetch_triangles` runs when `raster_order` is false (0=none, 1=inpass, 2=full).
++    pub(crate) fetch_split_mode: u8,
+     pub(crate) counters: Counters,
+     /// What the device's timestamps count.
+     pub(crate) ticks: Ticks,
+@@ -1002,6 +1004,14 @@ impl Device {
+             _ if samsung => 1,
+             _ => 2,
+         };
++        let samsung = vulkan12.driver_id == vk::DriverId::SAMSUNG_PROPRIETARY;
++        let fetch_split_mode = match std::env::var("M2V_FETCH_SPLIT").as_deref() {
++            Ok("none") | Ok("0") => 0,
++            Ok("inpass") | Ok("1") => 1,
++            Ok("full") | Ok("2") => 2,
++            _ if samsung => 1,
++            _ => 2,
++        };
+         let driver_id = vulkan12.driver_id.as_raw();
+         if std::env::var_os("M2V_DUMP_SPIRV").is_some() {
+             eprintln!(
+@@ -1063,6 +1073,7 @@ impl Device {
+             adreno_two_subpasses,
+             rebinds_arrays,
+             fetch_split_mode,
++            fetch_split_mode,
+             counters,
+             ticks,
+             calibrated,

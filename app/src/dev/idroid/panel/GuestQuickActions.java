@@ -112,6 +112,15 @@ final class GuestQuickActions {
         Toast.makeText(activity, R.string.nav_unavailable, Toast.LENGTH_SHORT).show();
     }
 
+    private void togglePin() {
+        android.app.ActivityManager am = activity.getSystemService(android.app.ActivityManager.class);
+        if (am != null && am.getLockTaskModeState() != android.app.ActivityManager.LOCK_TASK_MODE_NONE) {
+            activity.stopLockTask();
+        } else {
+            activity.startLockTask();
+        }
+    }
+
     private void guest(char command) {
         if (!Installer.quickAction(activity, (byte)command)) unavailable();
     }
@@ -156,6 +165,11 @@ final class GuestQuickActions {
             if (panel.backStart(0, panel.getHeight() / 2f)) panel.backEnd(true);
         });
         button(navigation, R.drawable.ic_tray_switcher, R.string.nav_switcher, panel::appSwitcher);
+        LinearLayout powerRow = row(box);
+        ImageButton lockBtn = button(powerRow, android.R.drawable.ic_lock_power_off, R.string.nav_lock, panel::tapPower);
+        lockBtn.setColorFilter(0xffffffff);
+        ImageButton pinBtn = button(powerRow, android.R.drawable.ic_lock_lock, R.string.nav_pin, this::togglePin);
+        pinBtn.setColorFilter(0xffffffff);
         LinearLayout top = row(box);
         button(top, R.drawable.nav_assist, R.string.nav_enable_assist, () -> guest('E'));
         ImageButton control = button(top, R.drawable.nav_control, R.string.nav_control, () -> guest('C'));

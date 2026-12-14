@@ -722,6 +722,9 @@ public final class MainActivity extends Activity {
         android.content.IntentFilter ringer = new android.content.IntentFilter(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(ringerMode, ringer, android.content.Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(ringerMode, ringer);
+        android.content.IntentFilter screen = new android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, screen, android.content.Context.RECEIVER_EXPORTED);
+        else registerReceiver(screenOff, screen);
         if (macExternal != null) macExternal.start();
         if (Device.current(this).ios()) LocationLink.start(this);  // while iDroid is in front (where the permission is granted)
     }
@@ -734,6 +737,15 @@ public final class MainActivity extends Activity {
         @Override
         public void onReceive(android.content.Context context, android.content.Intent intent) {
             link.ringer(audio.getRingerMode() == android.media.AudioManager.RINGER_MODE_NORMAL);
+        }
+    };
+
+    private final android.content.BroadcastReceiver screenOff = new android.content.BroadcastReceiver() {
+        @Override
+        public void onReceive(android.content.Context context, android.content.Intent intent) {
+            if (!mac && !watch && panel != null && panel.isPanelOn()) {
+                panel.tapPowerImmediate();
+            }
         }
     };
 
@@ -842,6 +854,7 @@ public final class MainActivity extends Activity {
         panel.sampleFrames();
         audio.unregisterAudioDeviceCallback(deviceCallback);
         unregisterReceiver(ringerMode);
+        unregisterReceiver(screenOff);
         if (volume != null) volume.stop();
         if (sound != null) sound.stop();
         link.stop();

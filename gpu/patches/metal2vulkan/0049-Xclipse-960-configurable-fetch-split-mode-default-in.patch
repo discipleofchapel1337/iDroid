@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: random kid <discipleofchapel1337@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 16:43:17 +0100
+Subject: [PATCH] Xclipse 960: configurable fetch-split mode (default inpass)
+
+---
+ crates/metal2vulkan-runtime/src/device.rs         | 11 +++++++++++
+ crates/metal2vulkan-runtime/src/render_encoder.rs |  7 +++++++
+ crates/metal2vulkan-runtime/src/tests/one_path.rs |  8 ++++++++
+ 3 files changed, 26 insertions(+)
+
+diff --git a/crates/metal2vulkan-runtime/src/device.rs b/crates/metal2vulkan-runtime/src/device.rs
+index 11896ca6dd878cecac5b3f10bac586974ad62144..77933e3c92837c2a63fde5ffb9f733ad8365d9b8 100644
+--- a/crates/metal2vulkan-runtime/src/device.rs
++++ b/crates/metal2vulkan-runtime/src/device.rs
+@@ -281,6 +281,8 @@ pub(crate) struct Core {
+     /// bind, the image of a texture since released; bound again before the draw, it sampled its
+     /// texture.
+     pub(crate) rebinds_arrays: bool,
++    /// How `separate_fetch_triangles` runs when `raster_order` is false (0=none, 1=inpass, 2=full).
++    pub(crate) fetch_split_mode: u8,
+     pub(crate) counters: Counters,
+     /// What the device's timestamps count.
+     pub(crate) ticks: Ticks,
+@@ -992,6 +994,14 @@ impl Device {
+         let fill_skips = vulkan12.driver_id == vk::DriverId::QUALCOMM_PROPRIETARY;
+         let adreno_two_subpasses = fill_skips;
+         let rebinds_arrays = fill_skips;
++        let samsung = vulkan12.driver_id == vk::DriverId::SAMSUNG_PROPRIETARY;
++        let fetch_split_mode = match std::env::var("M2V_FETCH_SPLIT").as_deref() {
++            Ok("none") | Ok("0") => 0,
++            Ok("inpass") | Ok("1") => 1,
++            Ok("full") | Ok("2") => 2,
++            _ if samsung => 1,
++            _ => 2,
++        };
+         let driver_id = vulkan12.driver_id.as_raw();
+         if std::env::var_os("M2V_DUMP_SPIRV").is_some() {
+             eprintln!(
+@@ -1052,6 +1062,7 @@ impl Device {
+             fill_skips,
+             adreno_two_subpasses,
+             rebinds_arrays,
++            fetch_split_mode,
+             counters,
+             ticks,
+             calibrated,
+diff --git a/crates/metal2vulkan-runtime/src/render_encoder.rs b/crates/metal2vulkan-runtime/src/render_encoder.rs
+index a814d2e154c2bd10072deb9acd6bc21ce7c33396..7d4d0fd75cc8fb585e20fde447e8f2476b3d396b 100644
+--- a/crates/metal2vulkan-runtime/src/render_encoder.rs
++++ b/crates/metal2vulkan-runtime/src/render_encoder.rs
+@@ -2919,6 +2919,12 @@ impl RenderCommandEncoder {
+     /// Restart before splitting a framebuffer-fetch draw. `ordered` clears `drew`, so first
+     /// mark pending writes stale in case a fetched attachment uses a shadow.
+     fn order_fetch_split(&mut self) -> Result<(), Error> {
++        if self.core.fetch_split_mode < 2 {
++            if self.drew {
++                self.shadowed.iter_mut().for_each(Shadowed::barrier);
++            }
++            return Ok(());
++        }
+         // Keep the Adreno 750 store-and-reload restart before split fetch triangles even on draw 1.
+         self.ensure_pass_open();
+         if self.drew {
+@@ -3927,6 +3933,7 @@ impl RenderCommandEncoder {
+         // Skip draws whose shaders can observe the split or whose results prevent it.
+         let separate_fetch_triangles = self.own_inputs()
+             && !self.core.raster_order
++            && self.core.fetch_split_mode > 0
+             && self.pass.samples == vk::SampleCountFlags::TYPE_1
+             && !self.results.has_segment()
+             && topology == vk::PrimitiveTopology::TRIANGLE_LIST
+diff --git a/crates/metal2vulkan-runtime/src/tests/one_path.rs b/crates/metal2vulkan-runtime/src/tests/one_path.rs
+index 0f64fc2fdae9a4327e9782c1061bb629968c4155..bae3b4b531d8dcc953a806fc634e9f5751129ca5 100644
+--- a/crates/metal2vulkan-runtime/src/tests/one_path.rs
++++ b/crates/metal2vulkan-runtime/src/tests/one_path.rs
+@@ -110,6 +110,14 @@ const ALLOWED: &[(&str, &str)] = &[
+     ),
+     ("metal2vulkan-runtime/src/device.rs", "driver_id,"),
+     ("metal2vulkan-runtime/src/device.rs", "driver_version,"),
++    (
++        "metal2vulkan-runtime/src/device.rs",
++        "let samsung = vulkan12.driver_id == vk::DriverId::SAMSUNG_PROPRIETARY;",
++    ),
++    (
++        "metal2vulkan-runtime/src/device.rs",
++        "let fetch_split_mode = match std::env::var(\"M2V_FETCH_SPLIT\").as_deref() {",
++    ),
+     // The stage cache's key: a stage kept on disk is read back only on the device and driver that
+     // made it, as a Vulkan pipeline cache's header keeps its data to them.
+     (

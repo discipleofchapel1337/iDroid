@@ -1150,6 +1150,23 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         return panelOn;
     }
 
+    void tapPower() {
+        PanelLink current = link;
+        if (current == null || mac || watch) return;
+        current.key(PanelLink.USAGE_POWER, true);
+        postDelayed(() -> {
+            PanelLink l = link;
+            if (l != null) l.key(PanelLink.USAGE_POWER, false);
+        }, 60);
+    }
+
+    void tapPowerImmediate() {
+        PanelLink current = link;
+        if (current == null || mac || watch) return;
+        current.key(PanelLink.USAGE_POWER, true);
+        current.key(PanelLink.USAGE_POWER, false);
+    }
+
     /**
      * While iOS's screen is on, Android's stays on; when iOS turns its screen off (Auto-Lock,
      * the side button), Android's own screen timeout applies again, so the phone does not light

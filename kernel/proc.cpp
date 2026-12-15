@@ -295,6 +295,27 @@ int guest_env(const char* gpath, const char** out) {
     if (path::resolve("/usr/libexec/idroid-sensors.dylib", true, host) == 0 && access(host, R_OK) == 0)
       out[n++] = "DYLD_INSERT_LIBRARIES=/usr/libexec/idroid-sensors.dylib";
   }
+  if (identity::phone()) {
+    std::string_view sv(gpath);
+    if (sv.ends_with("/akd") || sv.ends_with("/accountsd") ||
+        sv.ends_with("/appstored") || sv.ends_with("/itunesstored") ||
+        sv.ends_with("/amsaccountsd")) {
+      bool has_dyld = false;
+      for (int i = 0; i < n; ++i) {
+        if (std::string_view(out[i]).starts_with("DYLD_INSERT_LIBRARIES=")) {
+          has_dyld = true;
+          break;
+        }
+      }
+      if (!has_dyld) {
+        char host[path::kMax];
+        if (path::resolve("/usr/libexec/idroid-appleid.dylib", true, host) == 0 && access(host, R_OK) == 0) {
+          out[n++] = "DYLD_INSERT_LIBRARIES=/usr/libexec/idroid-appleid.dylib";
+          out[n++] = "ONEIOS_APPLEID_BYPASS_FAIRPLAY=1";
+        }
+      }
+    }
+  }
   return n;
 }
 

@@ -3,6 +3,7 @@ From: random kid <discipleofchapel1337@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 16:43:17 +0100
 Subject: [PATCH] Xclipse 960: configurable fetch-split mode (default inpass)
 
+Upstream-Status: Inappropriate [Exynos 2600 / Xclipse 960 knob]
 ---
  crates/metal2vulkan-runtime/src/device.rs         | 11 +++++++++++
  crates/metal2vulkan-runtime/src/render_encoder.rs |  7 +++++++

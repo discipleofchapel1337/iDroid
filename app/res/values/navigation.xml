@@ -22,8 +22,6 @@
     <string name="nav_back">Back</string>
     <string name="nav_switcher">App Switcher</string>
     <string name="nav_output">Android media output</string>
-    <string name=\"nav_lock\">Lock screen</string>
-    <string name=\"nav_pin\">Pin app</string>
     <string name="nav_lock">Lock screen</string>
     <string name="nav_pin">Pin app</string>
 </resources>

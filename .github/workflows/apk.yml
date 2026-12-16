@@ -266,6 +266,8 @@ jobs:
           [ ! -d /tmp/upk/assets/audio/iDroidAudio.driver ] || cp -R /tmp/upk/assets/audio/iDroidAudio.driver build/guest-audio/
           [ ! -d /tmp/upk/assets/audio-mac/iDroidAudio.driver ] || cp -R /tmp/upk/assets/audio-mac/iDroidAudio.driver build/guest-audio-mac/
           cp /tmp/upk/assets/daemons/idroid-installd build/guest-installer/
+          [ ! -f /tmp/upk/assets/daemons/idroid-map-snapshot.dylib ] || cp /tmp/upk/assets/daemons/idroid-map-snapshot.dylib build/guest-installer/
+          [ ! -f /tmp/upk/assets/daemons/idroid-sensors.dylib ] || cp /tmp/upk/assets/daemons/idroid-sensors.dylib build/guest-installer/
           cp /tmp/upk/assets/daemons/idroid-dns build/guest-dns/
           cp /tmp/upk/assets/daemons/idroid-location build/guest-location/
           [ ! -f /tmp/upk/assets/daemons-mac/idroid-dns ] || cp /tmp/upk/assets/daemons-mac/idroid-dns build/guest-dns/idroid-dns-mac

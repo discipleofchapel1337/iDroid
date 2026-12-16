@@ -260,7 +260,7 @@ jobs:
           mkdir -p /tmp/upk build/ios build/camera build/guest-audio build/guest-audio-mac \
             build/guest-installer/share build/guest-dns build/guest-location \
             build/gpu/bundle build/gpu/bundle-watch build/gpu/bundle-mac
-          curl -fsSL -o /tmp/up.apk https://github.com/tiann/iDroid/releases/download/beta/iDroid-beta.apk
+          curl -fsSL -o /tmp/up.apk https://github.com/tiann/iDroid/releases/download/v0.9/iDroid-v0.9.apk
           unzip -q /tmp/up.apk 'assets/*' -d /tmp/upk
           [ ! -f /tmp/upk/assets/camera/ISP.mediacapture ] || cp /tmp/upk/assets/camera/ISP.mediacapture build/camera/
           [ ! -d /tmp/upk/assets/audio/iDroidAudio.driver ] || cp -R /tmp/upk/assets/audio/iDroidAudio.driver build/guest-audio/
@@ -467,4 +467,4 @@ jobs:
             gh release create "$TAG" beta/iDroid-beta.apk beta/iDroid-beta.apk.sha256 --verify-tag \
               --prerelease --latest=false --title "iDroid beta $VERSION" --notes-file notes.md
           fi
-# cache-bust v2
+# cache-bust v3

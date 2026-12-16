@@ -266,6 +266,7 @@ jobs:
           [ ! -d /tmp/upk/assets/audio/iDroidAudio.driver ] || cp -R /tmp/upk/assets/audio/iDroidAudio.driver build/guest-audio/
           [ ! -d /tmp/upk/assets/audio-mac/iDroidAudio.driver ] || cp -R /tmp/upk/assets/audio-mac/iDroidAudio.driver build/guest-audio-mac/
           cp /tmp/upk/assets/daemons/idroid-installd build/guest-installer/
+          cp /tmp/upk/assets/daemons/*.dylib build/guest-installer/ 2>/dev/null || true
           [ ! -f /tmp/upk/assets/daemons/idroid-map-snapshot.dylib ] || cp /tmp/upk/assets/daemons/idroid-map-snapshot.dylib build/guest-installer/
           [ ! -f /tmp/upk/assets/daemons/idroid-sensors.dylib ] || cp /tmp/upk/assets/daemons/idroid-sensors.dylib build/guest-installer/
           cp /tmp/upk/assets/daemons/idroid-dns build/guest-dns/
@@ -467,4 +468,4 @@ jobs:
             gh release create "$TAG" beta/iDroid-beta.apk beta/iDroid-beta.apk.sha256 --verify-tag \
               --prerelease --latest=false --title "iDroid beta $VERSION" --notes-file notes.md
           fi
-# cache-bust v3
+# cache-bust v4

@@ -5,11 +5,11 @@ Subject: [PATCH] Xclipse 960: configurable fetch-split mode (default inpass)
 
 Upstream-Status: Inappropriate [Exynos 2600 / Xclipse 960 knob]
 ---
- crates/metal2vulkan-runtime/src/device.rs | 2 ++
- 1 file changed, 2 insertions(+)
+ crates/metal2vulkan-runtime/src/device.rs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
 
 diff --git a/crates/metal2vulkan-runtime/src/device.rs b/crates/metal2vulkan-runtime/src/device.rs
-index 9e3da3ef894d521b1acac65e564edf9dae2107ef..ed3c9c4907321e4d0689aa99958f9b2f79d1a3e1 100644
+index 9e3da3ef894d521b1acac65e564edf9dae2107ef..74375717936055b7a2c11302fe20145cce740b7d 100644
 --- a/crates/metal2vulkan-runtime/src/device.rs
 +++ b/crates/metal2vulkan-runtime/src/device.rs
 @@ -290,6 +290,7 @@ pub(crate) struct Core {
@@ -20,7 +20,22 @@ index 9e3da3ef894d521b1acac65e564edf9dae2107ef..ed3c9c4907321e4d0689aa99958f9b2f
      pub(crate) counters: Counters,
      /// What the device's timestamps count.
      pub(crate) ticks: Ticks,
-@@ -1173,6 +1174,7 @@ impl Device {
+@@ -1159,6 +1160,14 @@ impl Device {
+         #[cfg(any(target_os = "linux", target_os = "android"))]
+         done.init_sync_wait(vk_instance, raw, &device, &capabilities.extensions);
+         let live = instance.teardowns().live();
++        let samsung = vulkan12.driver_id == vk::DriverId::SAMSUNG_PROPRIETARY;
++        let fetch_split_mode = match std::env::var("M2V_FETCH_SPLIT").as_deref() {
++            Ok("none") | Ok("0") => 0,
++            Ok("inpass") | Ok("1") => 1,
++            Ok("full") | Ok("2") => 2,
++            _ if samsung => 1,
++            _ => 2,
++        };
+         let core = Arc::new(Core {
+             instance,
+             physical: raw,
+@@ -1173,6 +1182,7 @@ impl Device {
              unified_memory,
              adreno_two_subpasses,
              rebinds_arrays,

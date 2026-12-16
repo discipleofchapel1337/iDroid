@@ -5,11 +5,11 @@ Subject: [PATCH] Xclipse 960: configurable fetch-split mode (default inpass)
 
 Upstream-Status: Inappropriate [Exynos 2600 / Xclipse 960 knob]
 ---
- crates/metal2vulkan-runtime/src/device.rs | 1 +
- 1 file changed, 1 insertion(+)
+ crates/metal2vulkan-runtime/src/device.rs | 2 ++
+ 1 file changed, 2 insertions(+)
 
 diff --git a/crates/metal2vulkan-runtime/src/device.rs b/crates/metal2vulkan-runtime/src/device.rs
-index 9e3da3ef894d521b1acac65e564edf9dae2107ef..1cc0c3d46fd8e50fac7227f4ef9e41fa6d5faee8 100644
+index 9e3da3ef894d521b1acac65e564edf9dae2107ef..ed3c9c4907321e4d0689aa99958f9b2f79d1a3e1 100644
 --- a/crates/metal2vulkan-runtime/src/device.rs
 +++ b/crates/metal2vulkan-runtime/src/device.rs
 @@ -290,6 +290,7 @@ pub(crate) struct Core {
@@ -20,3 +20,11 @@ index 9e3da3ef894d521b1acac65e564edf9dae2107ef..1cc0c3d46fd8e50fac7227f4ef9e41fa
      pub(crate) counters: Counters,
      /// What the device's timestamps count.
      pub(crate) ticks: Ticks,
+@@ -1173,6 +1174,7 @@ impl Device {
+             unified_memory,
+             adreno_two_subpasses,
+             rebinds_arrays,
++            fetch_split_mode,
+             counters,
+             ticks,
+             calibrated,
